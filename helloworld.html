@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello World</title>
+    <style>
+        * {
+            transition: background 0.5s ease;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body.sunny {
+            background: linear-gradient(135deg, #FFD89B 0%, #FFA500 100%);
+        }
+        
+        body.cloudy {
+            background: linear-gradient(135deg, #A8DADC 0%, #457B9D 100%);
+        }
+        
+        body.rainy {
+            background: linear-gradient(135deg, #4A5568 0%, #2D3748 100%);
+        }
+        
+        body.snowy {
+            background: linear-gradient(135deg, #E8F4F8 0%, #B4D7E8 100%);
+        }
+        
+        h1 {
+            color: white;
+            font-size: 48px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin: 0 0 5px 0;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1.snowy {
+            color: #2D3748;
+        }
+        
+        p {
+            color: white;
+            font-size: 18px;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 0;
+        }
+        
+        p.snowy {
+            color: #2D3748;
+        }
+        
+        /* 날씨 선택 섹션 */
+        .weather-section {
+            flex: 0 0 45%;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin: 0 15px;
+        }
+        
+        /* 메인 콘텐츠 영역 */
+        .main-content {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1200px;
+            margin-bottom: 30px;
+        }
+        
+        /* 우측 컨텐츠 영역 */
+        .content-area {
+            flex: 0 0 45%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .weather-title {
+            color: white;
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .weather-title.snowy {
+            color: #2D3748;
+        }
+        
+        .location-info {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .location-info.snowy {
+            color: #2D3748;
+        }
+        
+        .current-weather {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .weather-icon-large {
+            font-size: 48px;
+        }
+        
+        .weather-info {
+            text-align: left;
+        }
+        
+        .weather-info-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+        }
+        
+        .weather-info-value {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .current-weather.snowy .weather-info-label {
+            color: #2D3748;
+        }
+        
+        .current-weather.snowy .weather-info-value {
+            color: #2D3748;
+        }
+        
+        .loading {
+            display: none;
+            color: white;
+            font-size: 18px;
+            margin: 20px 0;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .loading.active {
+            display: block;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading.snowy {
+            color: #2D3748;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .weather-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .weather-btn {
+            padding: 12px 20px;
+            border: 3px solid white;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        .weather-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+        }
+        
+        .weather-btn.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        /* 패션 추천 카드 */
+        .fashion-recommendation {
+            margin-top: 0;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: none;
+        }
+        
+        .fashion-recommendation.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .weather-icon {
+            font-size: 48px;
+            margin: 10px 0;
+        }
+        
+        .fashion-title {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .fashion-title.snowy {
+            color: #2D3748;
+        }
+        
+        .fashion-items {
+            color: rgba(255, 255, 255, 0.95);
+            text-align: left;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+        
+        .fashion-items.snowy {
+            color: #2D3748;
+        }
+        
+        .fashion-items ul {
+            list-style-position: inside;
+            padding-left: 0;
+        }
+        
+        .fashion-items li {
+            margin: 8px 0;
+        }
+        
+        .upload-container {
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 35px 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .upload-container:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-5px);
+        }
+        
+        .upload-container.snowy {
+            background: rgba(45, 55, 72, 0.2);
+            border-color: rgba(45, 55, 72, 0.3);
+        }
+        
+        .upload-container.snowy:hover {
+            background: rgba(45, 55, 72, 0.3);
+            border-color: rgba(45, 55, 72, 0.5);
+        }
+        
+        .upload-description {
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .upload-description.snowy {
+            color: #2D3748;
+        }
+        
+        .upload-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .upload-subtitle.snowy {
+            color: #555;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 25px;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .file-label:hover {
+            background: #f0f0f0;
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .file-label:active {
+            transform: scale(0.98);
+        }
+        
+        .file-icon {
+            font-size: 20px;
+        }
+        
+        #uploadedImage {
+            max-width: 300px;
+            max-height: 300px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+        
+        .privacy-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .privacy-button:hover {
+            background: #f0f0f0;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 70vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        .modal-content h2 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .modal-content p {
+            color: #333;
+            line-height: 1.6;
+        }
+        .close-button {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+        }
+        .close-button:hover {
+            color: #000;
+        }
+        .modal-footer {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .confirm-button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .confirm-button:hover {
+            background: #764ba2;
+        }
+        
+        /* 반응형 디자인 */
+        @media (max-width: 1000px) {
+            .main-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .weather-section {
+                flex: 1 1 auto;
+                width: 90%;
+                max-width: 500px;
+            }
+            
+            .content-area {
+                flex: 1 1 auto;
+                width: 90%;
+                max-width: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Hello World</h1>
+    <p>Check your style suggestions for today's weather</p>
+    
+    <!-- 메인 콘텐츠 -->
+    <div class="main-content">
+        <!-- 날씨 선택 섹션 -->
+        <div class="weather-section">
+            <div class="weather-title">오늘 날씨 정보</div>
+            <div class="loading active">⏳ 위치 정보를 불러오는 중...</div>
+            <div class="location-info" id="locationInfo"></div>
+            <div class="current-weather" id="currentWeather" style="display: none;"></div>
+            <p style="color: rgba(255,255,255,0.7); margin: 15px 0; font-size: 14px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">수동으로 날씨를 변경하려면:</p>
+            <div class="weather-buttons">
+                <button class="weather-btn" onclick="selectWeather('sunny', this)">☀️ 맑음</button>
+                <button class="weather-btn" onclick="selectWeather('cloudy', this)">☁️ 흐림</button>
+                <button class="weather-btn" onclick="selectWeather('rainy', this)">🌧️ 비</button>
+                <button class="weather-btn" onclick="selectWeather('snowy', this)">❄️ 눈</button>
+            </div>
+        </div>
+        
+        <!-- 컨텐츠 영역 -->
+        <div class="content-area">
+            <!-- 패션 추천 카드 -->
+            <div id="sunny" class="fashion-recommendation">
+                <div class="weather-icon">☀️</div>
+                <div class="fashion-title">맑은 날 패션</div>
+                <div class="fashion-items">
+                    <ul>
+                        <li>👕 밝은 색상의 T-셔츠</li>
+                        <li>👖 가벼운 반바지 또는 청바지</li>
+                        <li>👓 선글라스</li>
+                        <li>👒 모자 또는 캡</li>
+                        <li>👟 편한 스니커즈</li>
+                    </ul>
+                </div>
+            </div>
+    
+    <div id="cloudy" class="fashion-recommendation">
+        <div class="weather-icon">☁️</div>
+        <div class="fashion-title">흐린 날 패션</div>
+        <div class="fashion-items">
+            <ul>
+                <li>👕 중간톤의 셔츠</li>
+                <li>🧥 가벼운 자켓</li>
+                <li>👖 일반 청바지</li>
+                <li>👟 편한 신발</li>
+                <li>📱 가방</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="rainy" class="fashion-recommendation">
+        <div class="weather-icon">🌧️</div>
+        <div class="fashion-title">비오는 날 패션</div>
+        <div class="fashion-items">
+            <ul>
+                <li>🧥 방수 자켓</li>
+                <li>👖 어두운 색상의 바지</li>
+                <li>👞 방수 부츠</li>
+                <li>☂️ 우산</li>
+                <li>🎒 방수 가방</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="snowy" class="fashion-recommendation">
+        <div class="weather-icon">❄️</div>
+        <div class="fashion-title">눈오는 날 패션</div>
+        <div class="fashion-items">
+            <ul>
+                <li>🧥 따뜻한 겨울 코트</li>
+                <li>🧣 스카프</li>
+                <li>🧤 장갑</li>
+                <li>🎩 따뜻한 모자</li>
+                <li>❄️ 방한용 부츠</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="upload-container">
+        <div class="upload-description">📸 사진과 정보 등록</div>
+        <div class="upload-subtitle">당신의 사진과 정보를 등록해서\n당신에게 맞는 제안을 받아보세요</div>
+        <div class="file-input-wrapper">
+            <input type="file" id="faceUpload" accept="image/*" />
+            <label for="faceUpload" class="file-label">
+                <span class="file-icon">📁</span>
+                <span>사진 선택하기</span>
+            </label>
+        </div>
+    </div>
+    <img id="uploadedImage" alt="업로드된 얼굴 사진" />
+        </div>
+    </div>
+    
+    <button class="privacy-button" onclick="openPrivacyModal()">개인정보 보호 방침 보기</button>
+    
+    <!-- 개인정보 보호 방침 모달 -->
+    <div id="privacyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closePrivacyModal()">&times;</span>
+            <h2>개인정보 보호 방침</h2>
+            <p><strong>마지막 업데이트: 2026년 3월 6일</strong></p>
+            
+            <h3>1. 개인정보의 수집</h3>
+            <p>본 서비스는 다음과 같은 개인정보를 수집합니다:
+                <ul>
+                    <li>업로드된 이미지 파일</li>
+                    <li>브라우저 정보</li>
+                </ul>
+            </p>
+            
+            <h3>2. 개인정보의 이용</h3>
+            <p>수집된 개인정보는 다음의 목적으로만 이용됩니다:
+                <ul>
+                    <li>서비스 제공 및 개선</li>
+                    <li>사용자 경험 향상</li>
+                </ul>
+            </p>
+            
+            <h3>3. 개인정보의 보호</h3>
+            <p>모든 업로드된 이미지는 사용자의 브라우저에서만 로컬로 처리되며, 외부 서버로 전송되지 않습니다.</p>
+            
+            <h3>4. 사용자의 권리</h3>
+            <p>사용자는 언제든지 업로드된 데이터를 삭제할 수 있으며, 서비스 이용을 중단할 수 있습니다.</p>
+            
+            <h3>5. 문의</h3>
+            <p>개인정보 보호에 관한 문의사항은 언제든지 문의해주시기 바랍니다.</p>
+            
+            <div class="modal-footer">
+                <button class="confirm-button" onclick="closePrivacyModal()">확인</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 날씨 자동 감지 함수
+        function getWeatherAutomatic() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        fetchWeather(lat, lon);
+                    },
+                    function(error) {
+                        console.log('위치 정보를 가져올 수 없습니다. 기본값으로 설정합니다.');
+                        // 위치를 찾을 수 없으면 서울로 기본 설정
+                        fetchWeather(37.5665, 126.9780);
+                    }
+                );
+            } else {
+                // Geolocation을 지원하지 않으면 서울로 기본 설정
+                fetchWeather(37.5665, 126.9780);
+            }
+        }
+        
+        // Open-Meteo API를 사용한 날씨 정보 가져오기
+        function fetchWeather(lat, lon) {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,precipitation,cloud_cover&daily=weather_code,precipitation_sum,snowfall_sum,temperature_2m_max&timezone=auto`;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const current = data.current;
+                    const daily = data.daily;
+                    
+                    // 현재 날씨 정보 표시
+                    displayWeatherInfo(current, daily, lat, lon);
+                    
+                    // 날씨 분류 및 자동 선택
+                    const weatherType = classifyWeather(current, daily);
+                    autoSelectWeather(weatherType);
+                })
+                .catch(error => {
+                    console.log('날씨 정보를 가져올 수 없습니다:', error);
+                    document.querySelector('.loading').textContent = '날씨 정보를 불러올 수 없습니다.';
+                });
+        }
+        
+        // 현재 위치 정보 표시
+        function displayWeatherInfo(current, daily, lat, lon) {
+            const loading = document.querySelector('.loading');
+            loading.classList.remove('active');
+            
+            const locationInfo = document.getElementById('locationInfo');
+            const weatherIcon = getWeatherIcon(current.weather_code);
+            const temp = Math.round(current.temperature_2m);
+            
+            locationInfo.innerHTML = `📍 위치: ${lat.toFixed(2)}°, ${lon.toFixed(2)}° | 기온: ${temp}°C`;
+            
+            const currentWeather = document.getElementById('currentWeather');
+            currentWeather.style.display = 'flex';
+            currentWeather.innerHTML = `
+                <div class="weather-icon-large">${weatherIcon}</div>
+                <div class="weather-info">
+                    <div class="weather-info-label">현재 날씨</div>
+                    <div class="weather-info-value">${getWeatherDescription(current.weather_code)}</div>
+                    <div class="weather-info-label" style="margin-top: 5px;">기온: ${temp}°C</div>
+                </div>
+            `;
+        }
+        
+        // 날씨 코드를 아이콘으로 변환
+        function getWeatherIcon(weatherCode) {
+            if (weatherCode === 0 || weatherCode === 1) return '☀️'; // 맑음, 맑고 구름 약간
+            if (weatherCode === 2 || weatherCode === 3) return '☁️'; // 부분 흐림, 흐림
+            if (weatherCode >= 45 && weatherCode <= 48) return '🌫️'; // 안개
+            if (weatherCode >= 51 && weatherCode <= 67) return '🌧️'; // 이슬, 비
+            if (weatherCode === 71 || weatherCode === 73 || weatherCode === 75 || weatherCode === 77 || weatherCode === 85 || weatherCode === 86) return '❄️'; // 눈
+            if (weatherCode >= 80 && weatherCode <= 82) return '🌧️'; // 쇠빗
+            if (weatherCode >= 85 && weatherCode <= 86) return '❄️'; // 소나기 눈
+            if (weatherCode >= 80 && weatherCode <= 99) return '⛈️'; // 뇌우
+            return '☁️'; // 기본값
+        }
+        
+        // 날씨 설명
+        function getWeatherDescription(weatherCode) {
+            const descriptions = {
+                0: '맑음',
+                1: '맑고 구름 약간',
+                2: '부분 흐림',
+                3: '흐림',
+                45: '안개',
+                48: '서리 안개',
+                51: '가벼운 이슬',
+                61: '약한 비',
+                71: '가벼운 눈',
+                80: '약한 소나기',
+                81: '소나기',
+                82: '강한 소나기',
+                85: '약한 소나기 눈',
+                86: '소나기 눈'
+            };
+            return descriptions[weatherCode] || getWeatherIcon(weatherCode);
+        }
+        
+        // 날씨 분류 (예측값 기반)
+        function classifyWeather(current, daily) {
+            const precipSum = daily.precipitation_sum[0] || 0;
+            const snowSum = daily.snowfall_sum[0] || 0;
+            const cloudCover = current.cloud_cover || 0;
+            const weatherCode = current.weather_code;
+            
+            // 눈이 올 가능성이 높으면
+            if (snowSum > 0 || (weatherCode >= 71 && weatherCode <= 77) || (weatherCode >= 85 && weatherCode <= 86)) {
+                return 'snowy';
+            }
+            
+            // 비가 올 가능성이 높으면
+            if (precipSum > 0.5 || (weatherCode >= 51 && weatherCode <= 67) || (weatherCode >= 80 && weatherCode <= 82)) {
+                return 'rainy';
+            }
+            
+            // 구름이 많으면
+            if (cloudCover > 60) {
+                return 'cloudy';
+            }
+            
+            // 맑으면
+            return 'sunny';
+        }
+        
+        // 자동으로 날씨 선택
+        function autoSelectWeather(weatherType) {
+            // 첫 번째 버튼 찾기 (맑음)
+            const button = document.querySelector(`.weather-btn[onclick*="'${weatherType}'"]`);
+            if (button) {
+                selectWeather(weatherType, button);
+            }
+        }
+        
+        // 날씨 선택 함수
+        function selectWeather(weather, button) {
+            // 모든 활성 버튼에서 active 클래스 제거
+            document.querySelectorAll('.weather-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 선택된 버튼에 active 클래스 추가
+            button.classList.add('active');
+            
+            // 모든 추천 카드 숨기기
+            document.querySelectorAll('.fashion-recommendation').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // 선택된 날씨에 해당하는 추천 카드 보이기
+            document.getElementById(weather).classList.add('active');
+            
+            // 배경색 변경
+            document.body.className = weather;
+            
+            // 색상에 따른 텍스트 스타일 조정
+            const isSnowyOrCloudy = weather === 'snowy';
+            document.querySelectorAll('.weather-title, .fashion-title, h1, p, .fashion-items, .location-info, .loading, .upload-description, .upload-subtitle').forEach(el => {
+                if (isSnowyOrCloudy) {
+                    el.classList.add(weather);
+                } else {
+                    el.classList.remove('snowy');
+                }
+            });
+            
+            // .upload-container에도 snowy 클래스 추가/제거
+            const uploadContainer = document.querySelector('.upload-container');
+            if (uploadContainer) {
+                if (isSnowyOrCloudy) {
+                    uploadContainer.classList.add(weather);
+                } else {
+                    uploadContainer.classList.remove('snowy');
+                }
+            }
+        }
+        
+        // 개인정보 보호 방침 모달 함수
+        function openPrivacyModal() {
+            document.getElementById('privacyModal').style.display = 'block';
+        }
+        
+        function closePrivacyModal() {
+            document.getElementById('privacyModal').style.display = 'none';
+        }
+        
+        // 모달 외부 클릭 시 닫기
+        window.onclick = function(event) {
+            let modal = document.getElementById('privacyModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // 이미지 업로드 기능
+        document.getElementById('faceUpload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('uploadedImage');
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // 페이지 로드 시 자동으로 날씨 가져오기
+        window.addEventListener('load', function() {
+            getWeatherAutomatic();
+        });
+    </script>
+</body>
+</html>
